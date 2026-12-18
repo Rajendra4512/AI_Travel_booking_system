@@ -1,0 +1,60 @@
+# Production multi-stage Dockerfile optimized for AWS ECR / ECS Fargate
+# Build from repository root:
+#   docker build -f aws/Dockerfile.prod -t ai-travel-planner:prod .
+
+# ── Stage 1: Builder ──────────────────────────────────────────────────────────
+FROM python:3.11-slim AS builder
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1
+
+WORKDIR /build
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    libpq-dev \
+    git \
+    && rm -rf /var/lib/apt/lists/*
+
+# Create isolated virtual environment for clean copy into runtime stage
+RUN python -m venv /opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
+
+COPY requirements.txt ./
+RUN pip install --upgrade pip \
+    && pip install --no-cache-dir -r requirements.txt
+
+COPY aviationstack-mcp ./aviationstack-mcp
+RUN pip install --no-cache-dir --no-deps --ignore-requires-python ./aviationstack-mcp
+
+# ── Stage 2: Minimal Runtime ──────────────────────────────────────────────────
+FROM python:3.11-slim AS runtime
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PATH="/opt/venv/bin:$PATH"
+
+WORKDIR /app
+
+# Only runtime shared libraries + curl for ECS/ALB healthchecks
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libpq5 \
+    curl \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd --gid 10001 appuser \
+    && useradd --uid 10001 --gid appuser --create-home --shell /usr/sbin/nologin appuser
+
+COPY --from=builder /opt/venv /opt/venv
+COPY --chown=appuser:appuser . .
+
+RUN mkdir -p /app/travel_plans && chown -R appuser:appuser /app/travel_plans
+
+USER appuser
+
+EXPOSE 6042
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=20s --retries=3 \
+    CMD curl -f http://localhost:6042/_stcore/health || exit 1
+
+CMD ["streamlit", "run", "frontend.py", "--server.port=6042", "--server.address=0.0.0.0", "--server.headless=true", "--server.enableCORS=false", "--server.enableXsrfProtection=true"]

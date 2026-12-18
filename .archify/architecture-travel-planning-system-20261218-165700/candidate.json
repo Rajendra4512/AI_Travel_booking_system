@@ -1,0 +1,221 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "AI Travel Planning System (LangGraph + MCP)",
+    "output": ".archify/architecture-travel-planning-system-20261218-165700/travel-planning-system.html",
+    "quality_profile": "showcase",
+    "locale": "en",
+    "repository": {
+      "url": "https://github.com/codewithaarohi/AI-Travel-Planning-App-using-LangGraph-and-MCP/",
+      "revision": "f26c2024e7eb81280966514202e4b1af45cb7fc4"
+    }
+  },
+  "components": [
+    {
+      "id": "user",
+      "type": "external",
+      "label": "Traveler",
+      "sublabel": "Browser / CLI",
+      "pos": [40, 220],
+      "size": [130, 62]
+    },
+    {
+      "id": "streamlit",
+      "type": "frontend",
+      "label": "Streamlit UI",
+      "sublabel": "frontend.py",
+      "pos": [250, 220],
+      "size": [140, 62],
+      "sources": [
+        { "path": "frontend.py", "line": 5, "end_line": 11 },
+        { "path": "frontend.py", "line": 396, "end_line": 434 },
+        { "path": "frontend.py", "line": 452, "end_line": 486 }
+      ]
+    },
+    {
+      "id": "plans_fs",
+      "type": "database",
+      "label": "Travel Plans",
+      "sublabel": "travel_plans/*.md",
+      "pos": [250, 380],
+      "size": [140, 62],
+      "sources": [
+        { "path": "frontend.py", "line": 452, "end_line": 486 }
+      ]
+    },
+    {
+      "id": "orchestrator",
+      "type": "backend",
+      "label": "LangGraph Pipeline",
+      "sublabel": "main.py (4 agents)",
+      "tag": "StateGraph",
+      "pos": [490, 220],
+      "size": [165, 62],
+      "sources": [
+        { "path": "main.py", "line": 97, "end_line": 231 },
+        { "path": "main.py", "line": 239, "end_line": 259 }
+      ]
+    },
+    {
+      "id": "postgres",
+      "type": "database",
+      "label": "PostgreSQL",
+      "sublabel": "PostgresSaver",
+      "pos": [490, 60],
+      "size": [165, 62],
+      "sources": [
+        { "path": "main.py", "line": 255, "end_line": 259 }
+      ]
+    },
+    {
+      "id": "groq",
+      "type": "external",
+      "label": "Groq LLM",
+      "sublabel": "llama-3.3-70b",
+      "pos": [490, 380],
+      "size": [165, 62],
+      "sources": [
+        { "path": "main.py", "line": 41, "end_line": 43 },
+        { "path": "mcp_client.py", "line": 253, "end_line": 274 }
+      ]
+    },
+    {
+      "id": "mcp_client",
+      "type": "backend",
+      "label": "MCP Client",
+      "sublabel": "mcp_client.py",
+      "tag": "MultiServer",
+      "pos": [760, 214],
+      "size": [150, 74],
+      "sources": [
+        { "path": "mcp_client.py", "line": 14, "end_line": 50 },
+        { "path": "mcp_client.py", "line": 108, "end_line": 245 }
+      ]
+    },
+    {
+      "id": "tavily_mcp",
+      "type": "cloud",
+      "label": "Tavily MCP",
+      "sublabel": "Streamable HTTP",
+      "pos": [1020, 60],
+      "size": [165, 62],
+      "sources": [
+        { "path": "mcp_client.py", "line": 16, "end_line": 19 }
+      ]
+    },
+    {
+      "id": "aviation_mcp",
+      "type": "backend",
+      "label": "AviationStack MCP",
+      "sublabel": "stdio subprocess",
+      "pos": [1020, 220],
+      "size": [165, 62],
+      "sources": [
+        { "path": "mcp_client.py", "line": 21, "end_line": 33 }
+      ]
+    },
+    {
+      "id": "weather_mcp",
+      "type": "backend",
+      "label": "Weather MCP",
+      "sublabel": "FastMCP stdio",
+      "pos": [1020, 380],
+      "size": [165, 62],
+      "sources": [
+        { "path": "custom_weather_mcp_server.py", "line": 10, "end_line": 85 },
+        { "path": "mcp_client.py", "line": 35, "end_line": 44 }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "user-to-ui",
+      "from": "user",
+      "to": "streamlit",
+      "label": "Query",
+      "variant": "emphasis"
+    },
+    {
+      "id": "ui-to-graph",
+      "from": "streamlit",
+      "to": "orchestrator",
+      "label": "app.stream",
+      "variant": "emphasis"
+    },
+    {
+      "id": "ui-to-plans",
+      "from": "streamlit",
+      "to": "plans_fs",
+      "label": "Write .md",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "graph-to-pg",
+      "from": "orchestrator",
+      "to": "postgres",
+      "label": "Checkpoints",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "graph-to-groq",
+      "from": "orchestrator",
+      "to": "groq",
+      "label": "LLM invoke",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "graph-to-mcp",
+      "from": "orchestrator",
+      "to": "mcp_client",
+      "label": "MCP calls",
+      "variant": "emphasis"
+    },
+    {
+      "id": "mcp-to-tavily",
+      "from": "mcp_client",
+      "to": "tavily_mcp",
+      "label": "HTTP",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "mcp-to-aviation",
+      "from": "mcp_client",
+      "to": "aviation_mcp",
+      "label": "stdio",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "mcp-to-weather",
+      "from": "mcp_client",
+      "to": "weather_mcp",
+      "label": "stdio",
+      "fromSide": "right",
+      "toSide": "left"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Agent Sequence",
+      "items": [
+        "flight_agent -> hotel_agent -> weather_agent -> itinerary_agent",
+        "State persisted per thread_id via PostgresSaver"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "MCP Integrations",
+      "items": [
+        "Tavily remote MCP for hotel search (streamable_http)",
+        "AviationStack local MCP for airports & airlines (stdio)",
+        "Custom FastMCP Weather server calling OpenWeatherMap API"
+      ]
+    }
+  ]
+}

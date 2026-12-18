@@ -1,0 +1,38 @@
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: travel-app-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: langgraph_memory_demo
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d langgraph_memory_demo"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+  travel-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: travel-app
+    restart: unless-stopped
+    ports:
+      - "6041:6042"
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/langgraph_memory_demo
+    volumes:
+      - ./travel_plans:/app/travel_plans
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

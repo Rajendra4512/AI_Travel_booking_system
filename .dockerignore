@@ -1,0 +1,27 @@
+# Secrets & local environments
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+langgraph_env*/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Git & docs/artifacts not needed at runtime
+.git/
+.gitignore
+.gitattributes
+aviationstack-mcp/.git/
+.archify/
+graphify-out/
+aws/
+travel_plans/
+README.md
+AGENTS.md
+docker-compose.yml
+Dockerfile

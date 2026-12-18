@@ -1,0 +1,26 @@
+# Secrets & environment
+.env
+.env.*
+!.env.example
+
+# Python virtual environments & caches
+.venv/
+venv/
+langgraph_env*/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Generated app outputs
+travel_plans/
+
+# Cloned local MCP dependency (installed during Docker build)
+aviationstack-mcp/
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

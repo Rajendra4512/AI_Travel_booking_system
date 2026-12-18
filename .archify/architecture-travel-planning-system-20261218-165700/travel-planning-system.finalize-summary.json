@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\Users\\raj45\\OneDrive\\Documents\\Demo_traval_app\\AI-Travel-Planning-App-using-LangGraph-and-MCP\\.archify\\architecture-travel-planning-system-20261218-165700\\candidate.json",
+    "sha256": "6b1e35437a71b39e9a00e2849b7a09baca0e2a037a621dd7eb0ff629a5e851f6",
+    "bytes": 5596
+  },
+  "artifact": {
+    "path": "C:\\Users\\raj45\\OneDrive\\Documents\\Demo_traval_app\\AI-Travel-Planning-App-using-LangGraph-and-MCP\\.archify\\architecture-travel-planning-system-20261218-165700\\travel-planning-system.html",
+    "sha256": "c92db2659141a3cf98835b2f60336eed0bf5a43eb64c46f15f310dec0239989d",
+    "bytes": 850167
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Users\\raj45\\OneDrive\\Documents\\Demo_traval_app\\AI-Travel-Planning-App-using-LangGraph-and-MCP\\.archify\\architecture-travel-planning-system-20261218-165700\\travel-planning-system.finalize.json",
+    "summaryReceipt": "C:\\Users\\raj45\\OneDrive\\Documents\\Demo_traval_app\\AI-Travel-Planning-App-using-LangGraph-and-MCP\\.archify\\architecture-travel-planning-system-20261218-165700\\travel-planning-system.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Users\\raj45\\OneDrive\\Documents\\Demo_traval_app\\AI-Travel-Planning-App-using-LangGraph-and-MCP\\.archify\\architecture-travel-planning-system-20261218-165700\\travel-planning-system.browser-check.json"
+  },
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.3.5",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.3.5",
+    "severity": "normal",
+    "summary": "Fixes the macOS Chrome disk leak in visual-check, speeds up Architecture routing ~28%, adds Thai locale, and ships Light-DOM Explainer and layout updates.",
+    "checkedAt": "2026-12-18T11:26:59.555Z",
+    "source": "network",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.2.0 → 3.3.5. A newer release is available. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.3.5. Would you like me to update Archify?",
+    "eventKey": "archify@sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 3269,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

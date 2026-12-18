@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "60d4fc49-4ab2-4fc8-a395-f695068d7fea",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "C:\\Users\\raj45\\OneDrive\\Documents\\Demo_traval_app\\AI-Travel-Planning-App-using-LangGraph-and-MCP\\.archify\\architecture-travel-planning-system-20261218-165700\\candidate.json",
+  "output": "C:\\Users\\raj45\\OneDrive\\Documents\\Demo_traval_app\\AI-Travel-Planning-App-using-LangGraph-and-MCP\\.archify\\architecture-travel-planning-system-20261218-165700\\travel-planning-system.html",
+  "specification": {
+    "sha256": "6b1e35437a71b39e9a00e2849b7a09baca0e2a037a621dd7eb0ff629a5e851f6",
+    "bytes": 5596
+  },
+  "artifact": {
+    "sha256": "c92db2659141a3cf98835b2f60336eed0bf5a43eb64c46f15f310dec0239989d",
+    "bytes": 850167
+  }
+}
