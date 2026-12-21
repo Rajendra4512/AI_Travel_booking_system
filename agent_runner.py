@@ -157,8 +157,19 @@ def _stream_agentcore(
 
     if boto_client is None:
         import boto3
+        from botocore.config import Config
 
-        boto_client = boto3.client("bedrock-agentcore", region_name=region)
+        # 5-agent LangGraph + MCP runs can take 60-120s; raise read_timeout and disable
+        # automatic retries so boto3 never double-invokes the AgentCore Runtime.
+        boto_client = boto3.client(
+            "bedrock-agentcore",
+            region_name=region,
+            config=Config(
+                read_timeout=300,
+                connect_timeout=15,
+                retries={"max_attempts": 1},
+            ),
+        )
 
     payload_bytes = json.dumps(
         {
