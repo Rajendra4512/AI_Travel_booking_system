@@ -400,41 +400,51 @@ def sightseeing_agent(state: TravelState):
     }
 
 
-# ── 5. Itinerary Agent ────────────────────────────────────────────────────────
+# ── 6. Itinerary Agent ────────────────────────────────────────────────────────
 def itinerary_agent(state: TravelState):
-    """Combine flight, hotel, weather, and sightseeing outputs into a cohesive day-by-day travel itinerary."""
-
+    """Combine bounded upstream agent outputs into a day-by-day itinerary within Groq TPM limits."""
+    # Bound each upstream section so the combined prompt stays well under Groq's 8,000 TPM ceiling
     prompt = f"""
-    Create a travel itinerary.
+    Create a concise, practical day-by-day travel itinerary.
     User Query:
     {state['user_query']}
 
     Agentic RAG Advisories (Visa, Transit Passes, Budget & Safety):
-    {state.get('rag_results', '')}
+    {str(state.get('rag_results', ''))[:1600]}
 
     Flight Results:
-    {state['flight_results']}
+    {str(state.get('flight_results', ''))[:1400]}
 
     Hotel Results:
-    {state['hotel_results']}
+    {str(state.get('hotel_results', ''))[:1400]}
 
     Weather Information:
-    {state['weather_results']}
+    {str(state.get('weather_results', ''))[:700]}
 
     Sightseeing Places & Ticket Details:
-    {state.get('sightseeing_results', '')}
+    {str(state.get('sightseeing_results', ''))[:2000]}
     """
 
-    response = llm.invoke([
-        SystemMessage(
-            content="You are an expert travel planner"
-        ),
-        HumanMessage(content=prompt)
-    ])
+    try:
+        response = llm.invoke([
+            SystemMessage(
+                content="You are an expert travel planner. Return a clear, structured day-by-day itinerary."
+            ),
+            HumanMessage(content=prompt)
+        ])
+        itinerary_text = response.content
+        out_msg = response
+    except Exception as e:
+        itinerary_text = (
+            f"Itinerary synthesis temporarily limited by LLM provider: {str(e)}\n\n"
+            "All upstream agent outputs (RAG advisories, flights, hotels, weather, and sightseeing) "
+            "are available above."
+        )
+        out_msg = AIMessage(content=itinerary_text)
 
     return {
-        "itinerary": response.content,
-        "messages": [response],
+        "itinerary": itinerary_text,
+        "messages": [out_msg],
         "llm_calls": state.get("llm_calls", 0) + 1
     }
 
