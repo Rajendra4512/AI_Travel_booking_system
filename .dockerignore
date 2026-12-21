@@ -2,6 +2,8 @@
 .env
 .env.*
 !.env.example
+.aws-keys/
+aws_manage.ps1
 .venv/
 venv/
 langgraph_env*/

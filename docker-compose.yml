@@ -28,6 +28,7 @@ services:
       - .env
     environment:
       DATABASE_URL: postgresql://postgres:postgres@db:5432/langgraph_memory_demo
+      EXECUTION_MODE: ${EXECUTION_MODE:-local}
     volumes:
       - ./travel_plans:/app/travel_plans
     depends_on:

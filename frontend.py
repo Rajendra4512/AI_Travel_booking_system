@@ -14,8 +14,7 @@ Sections:
 import os
 import streamlit as st
 from datetime import datetime
-from langchain_core.messages import HumanMessage
-from main import app
+from agent_runner import get_runtime_label, stream_travel_plan
 from auth_rbac import (
     ROLES,
     authenticate,
@@ -452,7 +451,7 @@ with st.sidebar:
 
     st.markdown("<div class='sidebar-title'>Powered by</div>", unsafe_allow_html=True)
     groq_model = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
-    for tech in ["🔗 LangGraph", f"🧠 Groq · {groq_model}", "🐘 PostgreSQL + RBAC", "🔍 Tavily Search", "✈️ AviationStack"]:
+    for tech in [get_runtime_label(), "🔗 LangGraph", f"🧠 Groq · {groq_model}", "🐘 PostgreSQL + RBAC", "🔍 Tavily Search", "✈️ AviationStack"]:
         st.markdown(f"<div class='sidebar-chip'>{tech}</div>", unsafe_allow_html=True)
 
     st.markdown("<div class='sidebar-title'>Agent Pipeline</div>", unsafe_allow_html=True)
@@ -552,7 +551,6 @@ with tabs[0]:
             if not user_query.strip():
                 st.warning("Please describe your trip first.")
             else:
-                config = {"configurable": {"thread_id": thread_id}}
                 collected = {
                     "flight_results": "",
                     "hotel_results": "",
@@ -567,20 +565,8 @@ with tabs[0]:
                 st.markdown("<div class='sec-head'><span>🤖 Agent Pipeline — Live</span></div>",
                             unsafe_allow_html=True)
 
-                for chunk in app.stream(
-                    {
-                        "messages": [HumanMessage(content=user_query)],
-                        "user_query": user_query,
-                        "flight_results": "",
-                        "hotel_results": "",
-                        "weather_results": "",
-                        "sightseeing_results": "",
-                        "itinerary": "",
-                        "llm_calls": 0,
-                    },
-                    config=config,
-                    stream_mode="updates",
-                ):
+                # Dual-mode runner: local LangGraph on localhost:6041, or AWS Bedrock AgentCore on AWS
+                for chunk in stream_travel_plan(user_query, thread_id):
                     for node_name, state_update in chunk.items():
                         icon, label = AGENT_META.get(node_name, ("🔧", node_name))
 

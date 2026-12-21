@@ -1,38 +1,38 @@
 {
   "custom_weather_mcp_server.py": {
-    "mtime": 1797592285.0907102,
-    "seen": 1797593177.3269203,
-    "ast_hash": "ba76c166a8de8ed2b51d6a766f16523a",
+    "mtime": 1797619756.2252815,
+    "seen": 1797879961.3360896,
+    "ast_hash": "6433d99c52f96d089e4656ae0890f729",
     "semantic_hash": ""
   },
   "frontend.py": {
-    "mtime": 1797592285.0907102,
-    "seen": 1797593177.3269203,
-    "ast_hash": "86590b2a769ac2f5936eaf1e6996ebda",
+    "mtime": 1797879919.0772214,
+    "seen": 1797879961.3360896,
+    "ast_hash": "2b57c5f095d7a51f9c19cf5815e17c26",
     "semantic_hash": ""
   },
   "main.py": {
-    "mtime": 1797592285.0917044,
-    "seen": 1797593177.3269203,
-    "ast_hash": "b3db5260a2089e330447ad739a4bf974",
+    "mtime": 1797879918.9745667,
+    "seen": 1797879961.3360896,
+    "ast_hash": "9ff71b42b444cd093e901ce5211a5e14",
     "semantic_hash": ""
   },
   "mcp_client.py": {
-    "mtime": 1797592285.0917044,
-    "seen": 1797593177.3269203,
-    "ast_hash": "5425fc162d67bc1d17b6df5f2131dfe9",
+    "mtime": 1797619756.2009375,
+    "seen": 1797879961.3360896,
+    "ast_hash": "f2238f940b1c701949e069bc5ad37d9b",
     "semantic_hash": ""
   },
   "tesing_weather_mcp_server.py": {
-    "mtime": 1797592285.0917044,
-    "seen": 1797593177.3269203,
-    "ast_hash": "db4b7ad8778e26bb1233a7292a87ee02",
+    "mtime": 1797619779.7398221,
+    "seen": 1797879961.3360896,
+    "ast_hash": "8099d7f3d44eba690515dcb24d1e6fda",
     "semantic_hash": ""
   },
   "testing_aviationstack_mcp_server.py": {
-    "mtime": 1797592285.0927024,
-    "seen": 1797593177.3269203,
-    "ast_hash": "64cb94c970f109d55d8b377ae103d8f5",
+    "mtime": 1797619779.754548,
+    "seen": 1797879961.3360896,
+    "ast_hash": "f1f1d5c5642f0aa4b62080020eda3de4",
     "semantic_hash": ""
   },
   "AGENTS.md": {
@@ -48,9 +48,93 @@
     "semantic_hash": ""
   },
   "requirements.txt": {
-    "mtime": 1797592285.0917044,
-    "seen": 1797593177.3269203,
-    "ast_hash": "9ed1a191e550ace30fc0a03d8035e0cd",
+    "mtime": 1797879919.1587815,
+    "seen": 1797879961.337417,
+    "ast_hash": "45874cef9077048b5329ac6b94a89611",
+    "semantic_hash": ""
+  },
+  ".archify/architecture-travel-planning-system-20261218-165700/candidate.json": {
+    "mtime": 1797593218.8564534,
+    "seen": 1797879961.3360896,
+    "ast_hash": "92100696c93638c34f33a78f9eb63590",
+    "semantic_hash": ""
+  },
+  ".archify/architecture-travel-planning-system-20261218-165700/travel-planning-system.browser-check.json": {
+    "mtime": 1797593222.3461392,
+    "seen": 1797879961.3360896,
+    "ast_hash": "61bc37b16bb70c69e775b6a629751eb0",
+    "semantic_hash": ""
+  },
+  ".archify/architecture-travel-planning-system-20261218-165700/travel-planning-system.delivery.json": {
+    "mtime": 1797593220.1920755,
+    "seen": 1797879961.3360896,
+    "ast_hash": "9fd61403e81f8eb2cdd7b62a220fdf4f",
+    "semantic_hash": ""
+  },
+  ".archify/architecture-travel-planning-system-20261218-165700/travel-planning-system.finalize-summary.json": {
+    "mtime": 1797593222.5698104,
+    "seen": 1797879961.3360896,
+    "ast_hash": "f2f628e9e27384206308e307f11582a9",
+    "semantic_hash": ""
+  },
+  ".archify/architecture-travel-planning-system-20261218-165700/travel-planning-system.finalize.json": {
+    "mtime": 1797593222.5284932,
+    "seen": 1797879961.3360896,
+    "ast_hash": "3ad02e6dae04fe5f719d56636813a8c9",
+    "semantic_hash": ""
+  },
+  "agent_runner.py": {
+    "mtime": 1797879901.0882742,
+    "seen": 1797879961.3360896,
+    "ast_hash": "b48e0995de7134e812ca43ae44bd5cf9",
+    "semantic_hash": ""
+  },
+  "agentcore_entrypoint.py": {
+    "mtime": 1797879901.1711783,
+    "seen": 1797879961.3360896,
+    "ast_hash": "cdf3b0e4bb83c6eaf1486b8ad7679ef0",
+    "semantic_hash": ""
+  },
+  "auth_rbac.py": {
+    "mtime": 1797619779.6917174,
+    "seen": 1797879961.3360896,
+    "ast_hash": "c03766a02cb45a7820e23544830dbb81",
+    "semantic_hash": ""
+  },
+  "aws_manage.ps1": {
+    "mtime": 1797622563.1023903,
+    "seen": 1797879961.3360896,
+    "ast_hash": "3fe324822f6730b955b69594cdec810d",
+    "semantic_hash": ""
+  },
+  "docker-compose.yml": {
+    "mtime": 1797879919.2490623,
+    "seen": 1797879961.3360896,
+    "ast_hash": "6312e628f1eafe385f237ed7f250776d",
+    "semantic_hash": ""
+  },
+  "test_dual_mode.py": {
+    "mtime": 1797879945.6724663,
+    "seen": 1797879961.3360896,
+    "ast_hash": "88b1439f1ce06a24619b0fbaa576f243",
+    "semantic_hash": ""
+  },
+  "test_rbac.py": {
+    "mtime": 1797619779.7078373,
+    "seen": 1797879961.3360896,
+    "ast_hash": "f28db6014a10cb5025cc23d12ee3f203",
+    "semantic_hash": ""
+  },
+  ".archify/architecture-travel-planning-system-20261218-165700/travel-planning-system.html": {
+    "mtime": 1797593220.018337,
+    "seen": 1797879961.3360896,
+    "ast_hash": "888e003f093e264f2d353d29870e9f07",
+    "semantic_hash": ""
+  },
+  "aws/AWS_DEPLOY.md": {
+    "mtime": 1797593362.1444294,
+    "seen": 1797879961.337417,
+    "ast_hash": "331a5232ae3cfb9cdc8b3e0503653844",
     "semantic_hash": ""
   }
 }

@@ -1,10 +1,13 @@
 {
   "0": "README.md",
-  "1": "custom_weather_mcp_server.py",
+  "1": "main.py",
   "2": "Universal AI Coding Agent Rules",
-  "3": "asyncio",
-  "4": "main.py",
-  "5": "Setup AviationStack MCP Server (Local MCP Server)",
-  "6": "mcp_client.py",
-  "7": "weather_agent"
+  "3": "auth_rbac.py",
+  "4": "agentcore_entrypoint.py",
+  "5": "agent_runner.py",
+  "6": "db",
+  "7": "AWS Deployment Guide — AI Travel Planning App (LangGraph + MCP)",
+  "8": "travel-app",
+  "9": "aws_manage.ps1",
+  "10": "custom_weather_mcp_server.py"
 }

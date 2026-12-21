@@ -2,6 +2,7 @@
 .env
 .env.*
 !.env.example
+.aws-keys/
 
 # Python virtual environments & caches
 .venv/

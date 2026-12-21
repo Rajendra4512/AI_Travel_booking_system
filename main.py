@@ -21,6 +21,7 @@ import asyncio
 import psycopg
 from psycopg.rows import dict_row
 from langgraph.graph import StateGraph, START, END
+from langgraph.checkpoint.memory import MemorySaver
 from langgraph.checkpoint.postgres import PostgresSaver
 from langchain_core.messages import (
     AnyMessage,
@@ -428,15 +429,20 @@ graph.add_edge("sightseeing_agent", "itinerary_agent")
 graph.add_edge("itinerary_agent", END)
 
 
-# Persistent connection so both CLI and Streamlit can share the compiled app
-_conn = psycopg.connect(
-    DATABASE_URL,
-    autocommit=True,
-    prepare_threshold=0,
-    row_factory=dict_row,
-)
-checkpointer = PostgresSaver(_conn)
-checkpointer.setup()
+# Use PostgreSQL persistence when DATABASE_URL is configured (local Docker / RDS);
+# fall back to in-memory checkpointing for stateless serverless runtimes (e.g., Bedrock AgentCore).
+if DATABASE_URL:
+    _conn = psycopg.connect(
+        DATABASE_URL,
+        autocommit=True,
+        prepare_threshold=0,
+        row_factory=dict_row,
+    )
+    checkpointer = PostgresSaver(_conn)
+    checkpointer.setup()
+else:
+    _conn = None
+    checkpointer = MemorySaver()
 
 app = graph.compile(checkpointer=checkpointer)
 
