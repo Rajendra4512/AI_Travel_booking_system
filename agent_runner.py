@@ -17,6 +17,7 @@ import hashlib
 import json
 import os
 import re
+import uuid
 from typing import Any, Iterator
 
 from dotenv import load_dotenv
@@ -180,9 +181,13 @@ def _stream_agentcore(
         }
     ).encode("utf-8")
 
+    # Append a per-run nonce to runtimeSessionId so Bedrock AgentCore always routes
+    # to the latest liveVersion instead of sticking to an older warm microVM across deploys.
+    runtime_session_id = f"{_normalize_session_id(thread_id)}-{uuid.uuid4().hex[:8]}"[:128]
+
     response = boto_client.invoke_agent_runtime(
         agentRuntimeArn=runtime_arn,
-        runtimeSessionId=_normalize_session_id(thread_id),
+        runtimeSessionId=runtime_session_id,
         payload=payload_bytes,
     )
 
