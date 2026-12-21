@@ -12,9 +12,9 @@
     "semantic_hash": ""
   },
   "main.py": {
-    "mtime": 1797879918.9745667,
-    "seen": 1797879961.3360896,
-    "ast_hash": "9ff71b42b444cd093e901ce5211a5e14",
+    "mtime": 1797884359.441266,
+    "seen": 1797884385.3419597,
+    "ast_hash": "12ec1b5878faba78d6b9874d62eba60c",
     "semantic_hash": ""
   },
   "mcp_client.py": {
@@ -84,15 +84,15 @@
     "semantic_hash": ""
   },
   "agent_runner.py": {
-    "mtime": 1797879901.0882742,
-    "seen": 1797879961.3360896,
-    "ast_hash": "b48e0995de7134e812ca43ae44bd5cf9",
+    "mtime": 1797884359.4976914,
+    "seen": 1797884385.3419597,
+    "ast_hash": "94597ee80295a12addda277666c40673",
     "semantic_hash": ""
   },
   "agentcore_entrypoint.py": {
-    "mtime": 1797879901.1711783,
-    "seen": 1797879961.3360896,
-    "ast_hash": "cdf3b0e4bb83c6eaf1486b8ad7679ef0",
+    "mtime": 1797884359.5481613,
+    "seen": 1797884385.3419597,
+    "ast_hash": "d76bd7d8cbf10c0213556cde1201f597",
     "semantic_hash": ""
   },
   "auth_rbac.py": {
@@ -135,6 +135,36 @@
     "mtime": 1797593362.1444294,
     "seen": 1797879961.337417,
     "ast_hash": "331a5232ae3cfb9cdc8b3e0503653844",
+    "semantic_hash": ""
+  },
+  ".archify/architecture-agentic-rag-dual-mode-20261222-015000/candidate.json": {
+    "mtime": 1797884379.882753,
+    "seen": 1797884385.3419597,
+    "ast_hash": "6c4b6cf4f66af3145e46129a61ea2d12",
+    "semantic_hash": ""
+  },
+  "rag_engine.py": {
+    "mtime": 1797884359.3467004,
+    "seen": 1797884385.3419597,
+    "ast_hash": "5fd64a075d3fa90c55335e9ecdd79632",
+    "semantic_hash": ""
+  },
+  "knowledge_base/budget_and_currency_tips.md": {
+    "mtime": 1797884319.3667269,
+    "seen": 1797884385.3419597,
+    "ast_hash": "e379782a8d0be71a44ec3be97b5acaf8",
+    "semantic_hash": ""
+  },
+  "knowledge_base/packing_and_safety_guide.md": {
+    "mtime": 1797884319.4186966,
+    "seen": 1797884385.3419597,
+    "ast_hash": "f69069e7d77094ddb756c5e7e60249ab",
+    "semantic_hash": ""
+  },
+  "knowledge_base/visa_and_entry_guides.md": {
+    "mtime": 1797884319.304926,
+    "seen": 1797884385.3419597,
+    "ast_hash": "214a3659bfbb12441297351c270c686d",
     "semantic_hash": ""
   }
 }

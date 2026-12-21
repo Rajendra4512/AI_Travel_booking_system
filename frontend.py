@@ -12,9 +12,11 @@ Sections:
 
 # ── Imports & Page Configuration ──────────────────────────────────────────────
 import os
+from pathlib import Path
 import streamlit as st
+import streamlit.components.v1 as components
 from datetime import datetime
-from agent_runner import get_runtime_label, stream_travel_plan
+from agent_runner import get_execution_mode, get_runtime_label, stream_travel_plan
 from auth_rbac import (
     ROLES,
     authenticate,
@@ -50,6 +52,26 @@ def _bootstrap_rbac() -> bool:
 
 
 _bootstrap_rbac()
+
+# ── Archify Standalone HTML Loader (Cached) ───────────────────────────────────
+ARCHIFY_HTML_PATH = Path(__file__).resolve().parent / "assets" / "architecture_diagram.html"
+
+
+@st.cache_data
+def _load_archify_html() -> str:
+    """Load the standalone architecture diagram HTML and hide third-party footer/update branding."""
+    if not ARCHIFY_HTML_PATH.exists():
+        return ""
+    raw_html = ARCHIFY_HTML_PATH.read_text(encoding="utf-8")
+    hide_branding_css = (
+        "<style>"
+        ".page-feedback, .archify-update-notice { display: none !important; }"
+        "</style>"
+    )
+    if "</head>" in raw_html:
+        return raw_html.replace("</head>", f"{hide_branding_css}</head>", 1)
+    return hide_branding_css + raw_html
+
 
 # ── Custom Dark-Theme CSS Styling ─────────────────────────────────────────────
 st.markdown("""
@@ -451,16 +473,34 @@ with st.sidebar:
 
     st.markdown("<div class='sidebar-title'>Powered by</div>", unsafe_allow_html=True)
     groq_model = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
-    for tech in [get_runtime_label(), "🔗 LangGraph", f"🧠 Groq · {groq_model}", "🐘 PostgreSQL + RBAC", "🔍 Tavily Search", "✈️ AviationStack"]:
+    runtime_badge = (
+        "☁️ AWS Bedrock AgentCore (Active)"
+        if get_execution_mode() == "agentcore"
+        else "☁️ AWS Bedrock AgentCore · 💻 Local"
+    )
+    for tech in [
+        runtime_badge,
+        "📚 Agentic RAG (BM25 + Web)",
+        "🔗 LangGraph",
+        f"🧠 Groq · {groq_model}",
+        "🐘 PostgreSQL + RBAC",
+        "🔍 Tavily Search",
+        "✈️ AviationStack",
+    ]:
         st.markdown(f"<div class='sidebar-chip'>{tech}</div>", unsafe_allow_html=True)
+
+    # Sidebar shortcut button under Powered by to immediately open the interactive architecture diagram
+    if st.button("📐 Travel App Architecture", key="sidebar_open_archify", use_container_width=True):
+        st.session_state["show_archify_viewer"] = not st.session_state.get("show_archify_viewer", False)
 
     st.markdown("<div class='sidebar-title'>Agent Pipeline</div>", unsafe_allow_html=True)
     for step in [
-        "① Flight Agent",
-        "② Hotel Agent",
-        "③ Weather Agent",
-        "④ Sightseeing Agent",
-        "⑤ Itinerary Agent",
+        "① Agentic RAG Agent",
+        "② Flight Agent",
+        "③ Hotel Agent",
+        "④ Weather Agent",
+        "⑤ Sightseeing Agent",
+        "⑥ Itinerary Agent",
     ]:
         st.markdown(f"<div class='sidebar-chip'>{step}</div>", unsafe_allow_html=True)
 
@@ -471,15 +511,34 @@ st.markdown("""
          src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=1400&q=80"
          alt="airplane above clouds"/>
     <div class="hero-content">
-        <div class="hero-badge">✦ Multi-Agent AI System</div>
+        <div class="hero-badge">✦ Multi-Agent AI · Agentic RAG · Bedrock AgentCore</div>
         <div class="hero-title">✈️ AI Travel Booking System</div>
-        <div class="hero-sub">Five specialized agents work together — searching flights, hotels, checking weather, recommending sightseeing places, and delivering your perfect trip plan.</div>
+        <div class="hero-sub">Six specialized agents work together — grounded Agentic RAG advisories, flights, hotels, weather, sightseeing places, and your complete trip plan.</div>
     </div>
 </div>
 """, unsafe_allow_html=True)
 
+# ── Quick-Open Archify Drawer (Triggered from Sidebar "Powered by") ───────────
+if st.session_state.get("show_archify_viewer", False):
+    head_l, head_r = st.columns([5, 1])
+    with head_l:
+        st.markdown(
+            "<div class='sec-head' style='margin-top:0;'><span>📐 Travel App Architecture</span></div>",
+            unsafe_allow_html=True,
+        )
+    with head_r:
+        if st.button("✖ Close", key="close_archify_viewer", use_container_width=True):
+            st.session_state["show_archify_viewer"] = False
+            st.rerun()
+
+    arch_html = _load_archify_html()
+    if arch_html:
+        components.html(arch_html, height=760, scrolling=True)
+    else:
+        st.warning("Architecture diagram asset not found at `assets/architecture_diagram.html`.")
+
 # ── Navigation Tabs (Role-Gated) ──────────────────────────────────────────────
-tab_names = ["✈️ Travel Planner", "📁 Saved Plans"]
+tab_names = ["✈️ Travel Planner", "📁 Saved Plans", "📐 Architecture"]
 if has_permission(current_role, "users:manage"):
     tab_names.append("🛡️ Admin · RBAC")
 
@@ -538,6 +597,7 @@ with tabs[0]:
 
         # ── Agent pipeline ────────────────────────────────────────────────────
         AGENT_META = {
+            "rag_agent":         ("📚", "Agentic RAG Agent"),
             "flight_agent":      ("✈️", "Flight Agent"),
             "hotel_agent":       ("🏨", "Hotel Agent"),
             "weather_agent":     ("🌦️", "Weather Agent"),
@@ -552,6 +612,7 @@ with tabs[0]:
                 st.warning("Please describe your trip first.")
             else:
                 collected = {
+                    "rag_results": "",
                     "flight_results": "",
                     "hotel_results": "",
                     "weather_results": "",
@@ -571,7 +632,12 @@ with tabs[0]:
                         icon, label = AGENT_META.get(node_name, ("🔧", node_name))
 
                         with st.status(f"{icon}  {label}", state="complete", expanded=True):
-                            if node_name == "flight_agent":
+                            if node_name == "rag_agent":
+                                text = state_update.get("rag_results", "")
+                                collected["rag_results"] = text
+                                st.markdown(text or "_No RAG advisories returned._")
+
+                            elif node_name == "flight_agent":
                                 text = state_update.get("flight_results", "")
                                 collected["flight_results"] = text
                                 st.markdown(text or "_No flight data returned._")
@@ -609,7 +675,7 @@ with tabs[0]:
                 # Metrics
                 st.markdown(f"""
                 <div class="metric-row">
-                    <div class="metric-box"><div class="metric-val">5</div><div class="metric-lbl">Agents Run</div></div>
+                    <div class="metric-box"><div class="metric-val">6</div><div class="metric-lbl">Agents Run</div></div>
                     <div class="metric-box"><div class="metric-val">{collected['llm_calls']}</div><div class="metric-lbl">LLM Calls</div></div>
                     <div class="metric-box"><div class="metric-val">✅</div><div class="metric-lbl">Status</div></div>
                 </div>
@@ -633,6 +699,11 @@ with tabs[0]:
 **Generated:** {datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
 **User:** {current_user['username']} ({current_role})
 **Thread ID:** {thread_id}
+
+---
+
+## 📚 Agentic RAG — Visa, Transit & Travel Advisories
+{collected['rag_results'] or 'N/A'}
 
 ---
 
@@ -712,9 +783,30 @@ with tabs[1]:
                     key=f"dl_plan_{plan['id']}",
                 )
 
-# ── Tab 3: Admin · RBAC Management & Audit Log ────────────────────────────────
+# ── Tab 3: Interactive Archify Architecture Diagram ───────────────────────────
+with tabs[2]:
+    st.markdown(
+        "<div class='sec-head'><span>📐 System Architecture — Dual-Mode AgentCore + Agentic RAG</span></div>",
+        unsafe_allow_html=True,
+    )
+    st.caption(
+        f"Active runtime: **{get_runtime_label()}** · Interactive Archify diagram (pan, zoom, toggle theme, and inspect components)."
+    )
+    arch_html_tab = _load_archify_html()
+    if arch_html_tab:
+        components.html(arch_html_tab, height=820, scrolling=True)
+        st.download_button(
+            "⬇️ Download Travel App Architecture HTML",
+            data=arch_html_tab,
+            file_name="travel_app_architecture.html",
+            mime="text/html",
+        )
+    else:
+        st.warning("Architecture diagram not found at `assets/architecture_diagram.html`.")
+
+# ── Tab 4: Admin · RBAC Management & Audit Log ────────────────────────────────
 if has_permission(current_role, "users:manage"):
-    with tabs[2]:
+    with tabs[3]:
         st.markdown("<div class='sec-head'><span>🛡️ User & Role Management</span></div>", unsafe_allow_html=True)
 
         c_left, c_right = st.columns([1, 1.4])

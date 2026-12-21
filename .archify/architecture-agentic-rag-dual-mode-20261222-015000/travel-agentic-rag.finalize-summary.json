@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\Users\\raj45\\OneDrive\\Documents\\Demo_traval_app\\AI-Travel-Planning-App-using-LangGraph-and-MCP\\.archify\\architecture-agentic-rag-dual-mode-20261222-015000\\candidate.json",
+    "sha256": "db29f5b5d3ce36b47a2ba77ab8bb7bc41574ddf788cdfd3ccf888b5402cfeba5",
+    "bytes": 4808
+  },
+  "artifact": {
+    "path": "C:\\Users\\raj45\\OneDrive\\Documents\\Demo_traval_app\\AI-Travel-Planning-App-using-LangGraph-and-MCP\\.archify\\architecture-agentic-rag-dual-mode-20261222-015000\\travel-agentic-rag.html",
+    "sha256": "b5d60c485157afd5f6c5279a30d7a8f74b2a2899b97dbe617a388e07594dd70e",
+    "bytes": 956519
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Users\\raj45\\OneDrive\\Documents\\Demo_traval_app\\AI-Travel-Planning-App-using-LangGraph-and-MCP\\.archify\\architecture-agentic-rag-dual-mode-20261222-015000\\travel-agentic-rag.finalize.json",
+    "summaryReceipt": "C:\\Users\\raj45\\OneDrive\\Documents\\Demo_traval_app\\AI-Travel-Planning-App-using-LangGraph-and-MCP\\.archify\\architecture-agentic-rag-dual-mode-20261222-015000\\travel-agentic-rag.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Users\\raj45\\OneDrive\\Documents\\Demo_traval_app\\AI-Travel-Planning-App-using-LangGraph-and-MCP\\.archify\\architecture-agentic-rag-dual-mode-20261222-015000\\travel-agentic-rag.browser-check.json"
+  },
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.3.5",
+    "availableVersion": "3.4.0",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.4.0",
+    "severity": "normal",
+    "summary": "Ships offline Direct Edit, four hand-drawn presets, Direction 1 icons, .pptx/.excalidraw export, Big-3 layout upgrades, and Kotlin/TS fixes.",
+    "checkedAt": "2026-12-21T20:19:46.428Z",
+    "source": "cache",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.3.5 → 3.4.0. A previous check at 2026-12-21T20:19:46.428Z found a newer release. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.4.0. Would you like me to update Archify?",
+    "eventKey": "archify@sha256:559015d0ad1e863ad381d6fe42c0b7362a966a5d3ac41b161681603213dfa799"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 4692,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

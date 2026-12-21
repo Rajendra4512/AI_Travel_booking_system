@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "a040749f-454b-4534-8f0d-4675fa08254b",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "C:\\Users\\raj45\\OneDrive\\Documents\\Demo_traval_app\\AI-Travel-Planning-App-using-LangGraph-and-MCP\\.archify\\architecture-agentic-rag-dual-mode-20261222-015000\\candidate.json",
+  "output": "C:\\Users\\raj45\\OneDrive\\Documents\\Demo_traval_app\\AI-Travel-Planning-App-using-LangGraph-and-MCP\\.archify\\architecture-agentic-rag-dual-mode-20261222-015000\\travel-agentic-rag.html",
+  "specification": {
+    "sha256": "db29f5b5d3ce36b47a2ba77ab8bb7bc41574ddf788cdfd3ccf888b5402cfeba5",
+    "bytes": 4808
+  },
+  "artifact": {
+    "sha256": "b5d60c485157afd5f6c5279a30d7a8f74b2a2899b97dbe617a388e07594dd70e",
+    "bytes": 956519
+  }
+}

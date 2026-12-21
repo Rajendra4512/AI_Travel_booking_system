@@ -56,6 +56,7 @@ def handle_travel_request(
         {
             "messages": [HumanMessage(content=user_query)],
             "user_query": user_query,
+            "rag_results": "",
             "flight_results": "",
             "hotel_results": "",
             "weather_results": "",
@@ -68,6 +69,7 @@ def handle_travel_request(
 
     return {
         "thread_id": thread_id,
+        "rag_results": result.get("rag_results", ""),
         "flight_results": result.get("flight_results", ""),
         "hotel_results": result.get("hotel_results", ""),
         "weather_results": result.get("weather_results", ""),

@@ -7,7 +7,10 @@
   "5": "agent_runner.py",
   "6": "db",
   "7": "AWS Deployment Guide — AI Travel Planning App (LangGraph + MCP)",
-  "8": "travel-app",
+  "8": "rag_engine.py",
   "9": "aws_manage.ps1",
-  "10": "custom_weather_mcp_server.py"
+  "10": "tesing_weather_mcp_server.py",
+  "11": "Visa & Entry Requirements Guide",
+  "12": "Budget, Currency & Booking Optimization Guide",
+  "13": "Packing, Connectivity & Traveler Safety Playbook"
 }

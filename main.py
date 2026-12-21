@@ -1,14 +1,14 @@
 
 """
-LangGraph Multi-Agent Travel Booking System with PostgreSQL Long-Term Memory.
+LangGraph Multi-Agent Travel Booking System with Agentic RAG & Long-Term Memory.
 
-Pipeline execution order:
-    START -> flight_agent -> hotel_agent -> weather_agent -> sightseeing_agent -> itinerary_agent -> END
+Pipeline execution order (6 agents):
+    START -> rag_agent -> flight_agent -> hotel_agent -> weather_agent -> sightseeing_agent -> itinerary_agent -> END
 
 This module defines the shared LangGraph state schema, MCP output formatters,
-five specialized travel agents, and the compiled `app` instance backed by
-PostgreSQL checkpointing (`PostgresSaver`). It can be imported by `frontend.py`
-or executed directly from the CLI (`python main.py`).
+six specialized travel agents (including Agentic RAG with BM25 + Tavily fallback),
+and the compiled `app` instance backed by PostgreSQL checkpointing (`PostgresSaver`)
+or `MemorySaver` in stateless serverless runtimes (Bedrock AgentCore).
 """
 
 # ── Standard Library & Third-Party Imports ────────────────────────────────────
@@ -42,6 +42,7 @@ from mcp_client import (
     get_airlines,
     aviation_mcp_call,extract_destination,forecast_mcp_search,weather_mcp_search
 )
+from rag_engine import run_agentic_rag
 
 
 #from tools.flight_tool import search_flights
@@ -62,15 +63,44 @@ llm = ChatGroq(
 
 # ── Shared LangGraph State Schema ─────────────────────────────────────────────
 class TravelState(TypedDict):
-    """State dictionary passed sequentially between all agents in the graph."""
+    """State dictionary passed sequentially between all 6 agents in the graph."""
     messages: Annotated[list[AnyMessage], operator.add]
     user_query: str
+    rag_results: str
     flight_results: str
     hotel_results: str
     itinerary: str
     llm_calls: int
     weather_results: str
     sightseeing_results: str
+
+
+# ── 1. Agentic RAG Agent (BM25 KB + Self-Grading + Autonomous Web Fallback) ───
+def rag_agent(state: TravelState):
+    """Retrieve & grade travel playbooks (visa, transit, budget, safety) with optional Tavily fallback."""
+    query = state["user_query"]
+    destination = extract_destination(query)
+
+    def _web_fallback(search_query: str) -> str:
+        raw = asyncio.run(tavily_mcp_search(search_query))
+        return _format_hotel_results(raw)
+
+    try:
+        rag_out = run_agentic_rag(
+            user_query=query,
+            destination=destination,
+            llm=llm,
+            web_search_fn=_web_fallback,
+        )
+        rag_markdown = rag_out.markdown
+    except Exception as e:
+        rag_markdown = f"Agentic RAG advisory unavailable: {str(e)}"
+
+    return {
+        "rag_results": rag_markdown,
+        "messages": [AIMessage(content="Agentic RAG advisories generated")],
+        "llm_calls": state.get("llm_calls", 0) + 1,
+    }
 
 # Flight Agent
 # def flight_agent(state: TravelState):
@@ -379,6 +409,9 @@ def itinerary_agent(state: TravelState):
     User Query:
     {state['user_query']}
 
+    Agentic RAG Advisories (Visa, Transit Passes, Budget & Safety):
+    {state.get('rag_results', '')}
+
     Flight Results:
     {state['flight_results']}
 
@@ -414,6 +447,7 @@ def itinerary_agent(state: TravelState):
 # ── LangGraph Workflow Definition & PostgreSQL Checkpointer ───────────────────
 graph = StateGraph(TravelState)
 
+graph.add_node("rag_agent", rag_agent)
 graph.add_node("flight_agent", flight_agent)
 graph.add_node("hotel_agent", hotel_agent)
 graph.add_node("weather_agent", weather_agent)
@@ -421,7 +455,8 @@ graph.add_node("sightseeing_agent", sightseeing_agent)
 graph.add_node("itinerary_agent", itinerary_agent)
 
 
-graph.add_edge(START, "flight_agent")
+graph.add_edge(START, "rag_agent")
+graph.add_edge("rag_agent", "flight_agent")
 graph.add_edge("flight_agent", "hotel_agent")
 graph.add_edge("hotel_agent", "weather_agent")
 graph.add_edge("weather_agent", "sightseeing_agent")
@@ -472,6 +507,7 @@ if __name__ == "__main__":
                 HumanMessage(content=user_input)
             ],
             "user_query": user_input,
+            "rag_results": "",
             "flight_results": "",
             "hotel_results": "",
             "weather_results": "",
