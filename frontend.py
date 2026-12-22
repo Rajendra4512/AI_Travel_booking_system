@@ -196,6 +196,18 @@ div[data-testid="stButton"] > button:active {
     transform: translateY(0px) !important;
 }
 
+/* ── Uniform Quick-Preset Buttons (4-column row) ── */
+div[data-testid="stHorizontalBlock"] div[data-testid="stButton"] > button {
+    padding: 0.65rem 1rem !important;
+    min-height: 64px !important;
+    font-size: 0.92rem !important;
+    line-height: 1.3 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+}
+
 /* ── Agent status cards ── */
 [data-testid="stStatusWidget"] {
     background: #0e1a2e !important;
@@ -581,7 +593,7 @@ with tabs[0]:
         quick_fill = ""
         for qc, label in zip(qcols, QUICK):
             with qc:
-                if st.button(label, key=f"q_{label}"):
+                if st.button(label, key=f"q_{label}", use_container_width=True):
                     quick_fill = label
 
         user_query = st.text_area(
