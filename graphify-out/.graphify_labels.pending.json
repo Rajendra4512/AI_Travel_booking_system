@@ -3,7 +3,7 @@
   "1": "main.py",
   "2": "Universal AI Coding Agent Rules",
   "3": "auth_rbac.py",
-  "4": "agentcore_entrypoint.py",
+  "4": "_load_archify_html",
   "5": "agent_runner.py",
   "6": "db",
   "7": "AWS Deployment Guide — AI Travel Planning App (LangGraph + MCP)",

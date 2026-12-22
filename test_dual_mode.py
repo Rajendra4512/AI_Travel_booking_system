@@ -68,13 +68,12 @@ def test_agentcore_invocation_paths():
         # Case A: Aggregated JSON response
         aggregated_payload = json.dumps(
             {
-                "rag_results": "RAG OK",
                 "flight_results": "Flights OK",
                 "hotel_results": "Hotels OK",
                 "weather_results": "Weather OK",
                 "sightseeing_results": "Sightseeing OK",
                 "itinerary": "Itinerary OK",
-                "llm_calls": 5,
+                "llm_calls": 4,
             }
         ).encode("utf-8")
 
@@ -92,14 +91,13 @@ def test_agentcore_invocation_paths():
         assert len(fake_client.calls) == 1
         assert len(fake_client.calls[0]["runtimeSessionId"]) >= 33
         assert [list(c.keys())[0] for c in chunks] == [
-            "rag_agent",
             "flight_agent",
             "hotel_agent",
             "weather_agent",
             "sightseeing_agent",
             "itinerary_agent",
         ]
-        assert chunks[-1]["itinerary_agent"]["llm_calls"] == 5
+        assert chunks[-1]["itinerary_agent"]["llm_calls"] == 4
 
         # Case B: NDJSON / SSE streaming response
         ndjson_payload = (
@@ -128,13 +126,12 @@ def test_agentcore_entrypoint_handler():
     class _FakeGraph:
         def invoke(self, state, config):
             return {
-                "rag_results": f"RAG for {state['user_query']}",
                 "flight_results": f"Flights for {state['user_query']}",
                 "hotel_results": "Hotels",
                 "weather_results": "Weather",
                 "sightseeing_results": "Sightseeing",
                 "itinerary": "Full Itinerary",
-                "llm_calls": 5,
+                "llm_calls": 4,
             }
 
     err = agentcore_entrypoint.handle_travel_request({}, graph_app=_FakeGraph())
@@ -145,11 +142,10 @@ def test_agentcore_entrypoint_handler():
         graph_app=_FakeGraph(),
     )
     assert res["thread_id"] == "rajendra_user"
-    assert res["rag_results"] == "RAG for Rome 4 days"
     assert res["flight_results"] == "Flights for Rome 4 days"
     assert res["sightseeing_results"] == "Sightseeing"
     assert res["itinerary"] == "Full Itinerary"
-    assert res["llm_calls"] == 5
+    assert res["llm_calls"] == 4
 
 
 # ── Script Entrypoint ─────────────────────────────────────────────────────────

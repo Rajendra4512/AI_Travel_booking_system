@@ -84,9 +84,27 @@ def test_agentic_rag_web_fallback():
     assert "Antarctica expedition permit" in fake_llm.prompts[0]
 
 
+# ── Test 4: Shared Retrieval Layer (`retrieve_grounded_context`) ──────────────
+def test_retrieve_grounded_context_layer():
+    """Verify domain agents can retrieve grounded KB/web context directly without a RAG agent node."""
+    ctx_jp = rag_engine.retrieve_grounded_context("5-day Japan trip", "Japan")
+    assert ctx_jp.mode == "KB-Grounded"
+    assert ctx_jp.chunks_used >= 1
+    assert not ctx_jp.used_web_fallback
+    assert "Japan" in ctx_jp.kb_context
+
+    ctx_ant = rag_engine.retrieve_grounded_context(
+        "Antarctica trip", "Antarctica", web_search_fn=lambda q: "IAATO permit required."
+    )
+    assert ctx_ant.used_web_fallback
+    assert "IAATO permit required." in ctx_ant.web_context
+    assert "Live Web (Tavily MCP)" in ctx_ant.citations
+
+
 # ── Script Entrypoint ─────────────────────────────────────────────────────────
 if __name__ == "__main__":
     test_bm25_retrieval()
     test_agentic_rag_kb_grounded()
     test_agentic_rag_web_fallback()
+    test_retrieve_grounded_context_layer()
     print("ALL_AGENTIC_RAG_TESTS_PASSED")

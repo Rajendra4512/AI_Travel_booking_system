@@ -25,9 +25,8 @@ from langchain_core.messages import HumanMessage
 
 load_dotenv(override=True)
 
-# Ordered mapping from AgentCore aggregated JSON keys to LangGraph node names
+# Ordered mapping from AgentCore aggregated JSON keys to the 5 LangGraph domain agents
 _AGGREGATED_NODE_MAP: tuple[tuple[str, str], ...] = (
-    ("rag_agent", "rag_results"),
     ("flight_agent", "flight_results"),
     ("hotel_agent", "hotel_results"),
     ("weather_agent", "weather_results"),
@@ -124,7 +123,6 @@ def _stream_local(user_query: str, thread_id: str) -> Iterator[dict[str, dict[st
     initial_state = {
         "messages": [HumanMessage(content=user_query)],
         "user_query": user_query,
-        "rag_results": "",
         "flight_results": "",
         "hotel_results": "",
         "weather_results": "",

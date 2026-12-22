@@ -1,13 +1,13 @@
 # Graph Report - AI-Travel-Planning-App-using-LangGraph-and-MCP  (2026-12-22)
 
 ## Corpus Check
-- 26 files · ~83,266 words
+- 36 files · ~307,854 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 7 file(s) not represented in the graph (top: (none) 4, .example 1, .agentcore 1)
 
 ## Summary
-- 334 nodes · 563 edges · 14 communities
-- Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 1 edges (avg confidence: 0.85)
+- 355 nodes · 597 edges · 14 communities (13 shown, 1 thin omitted)
+- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 4 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
@@ -20,7 +20,7 @@
 - main.py
 - Universal AI Coding Agent Rules
 - auth_rbac.py
-- agentcore_entrypoint.py
+- _load_archify_html
 - agent_runner.py
 - db
 - AWS Deployment Guide — AI Travel Planning App (LangGraph + MCP)
@@ -37,14 +37,14 @@
 3. `Universal AI Coding Agent Rules` - 15 edges
 4. `require_permission()` - 13 edges
 5. `_record_audit()` - 10 edges
-6. `hash_password()` - 9 edges
-7. `create_user()` - 9 edges
-8. `set_user_active()` - 9 edges
-9. `travel-app` - 9 edges
-10. `TravelState` - 9 edges
+6. `_stream_agentcore()` - 9 edges
+7. `hash_password()` - 9 edges
+8. `create_user()` - 9 edges
+9. `set_user_active()` - 9 edges
+10. `travel-app` - 9 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `rag_agent()` --calls--> `run_agentic_rag()`  [EXTRACTED]
+- `itinerary_agent()` --calls--> `retrieve_grounded_context()`  [EXTRACTED]
   main.py → rag_engine.py
 - `test_mode_detection()` --calls--> `get_execution_mode()`  [EXTRACTED]
   test_dual_mode.py → agent_runner.py
@@ -58,7 +58,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (14 total, 0 thin omitted)
+## Communities (14 total, 1 thin omitted)
 
 ### Community 0 - "README.md"
 Cohesion: 0.08
@@ -66,23 +66,19 @@ Nodes (24): Activate Environment, APIs, Build a Multi-Agent Travel Planning Syst
 
 ### Community 1 - "main.py"
 Cohesion: 0.07
-Nodes (20): _extract_mcp_payload(), flight_agent(), _format_hotel_results(), _format_weather_results(), hotel_agent(), itinerary_agent(), rag_agent(), _web_fallback() (+12 more)
+Nodes (19): _extract_mcp_payload(), flight_agent(), _format_hotel_results(), _format_weather_results(), hotel_agent(), itinerary_agent(), _web_fallback(), sightseeing_agent() (+11 more)
 
 ### Community 2 - "Universal AI Coding Agent Rules"
 Cohesion: 0.12
 Nodes (15): 10\. Git and Restoration Safety, 11\. Checkpoints, Logs, and Resume, 12\. Stop, Escalate, and Report, 13\. Standard Execution Sequence, 14\. Project-Specific Extension, 1\. Operating Principles, 2\. Adaptive Complexity and Scope, 3\. Token and Context Efficiency (+7 more)
 
 ### Community 3 - "auth_rbac.py"
-Cohesion: 0.08
-Nodes (26): authenticate(), change_password(), _connect(), create_session(), create_user(), get_user_by_session(), has_permission(), hash_password() (+18 more)
-
-### Community 4 - "agentcore_entrypoint.py"
-Cohesion: 0.14
-Nodes (3): handle_travel_request(), invoke(), test_agentcore_entrypoint_handler()
+Cohesion: 0.07
+Nodes (27): authenticate(), change_password(), _connect(), create_session(), create_user(), _get_database_url(), get_user_by_session(), has_permission() (+19 more)
 
 ### Community 5 - "agent_runner.py"
-Cohesion: 0.10
-Nodes (11): get_execution_mode(), get_runtime_label(), _normalize_session_id(), _parse_agentcore_bytes(), _stream_agentcore(), _stream_local(), stream_travel_plan(), _get_database_url() (+3 more)
+Cohesion: 0.07
+Nodes (13): get_execution_mode(), get_runtime_label(), _normalize_session_id(), _parse_agentcore_bytes(), _stream_agentcore(), _stream_local(), stream_travel_plan(), handle_travel_request() (+5 more)
 
 ### Community 6 - "db"
 Cohesion: 0.06
@@ -93,8 +89,8 @@ Cohesion: 0.12
 Nodes (15): 1. Build & Push Image to Amazon ECR, 2. Provision Amazon RDS (PostgreSQL 15), 3. Store API Keys & Database URL in AWS Secrets Manager, 4.1 Create CloudWatch Log Group & ECS Cluster, 4.2 Ensure Task Execution Role can read Secrets Manager, 4.3 Register Task Definition (`task-def.json`), 4.4 Create ECS Service behind an Application Load Balancer (ALB), 4. Deploy to AWS ECS (Fargate) (+7 more)
 
 ### Community 8 - "rag_engine.py"
-Cohesion: 0.11
-Nodes (8): AgenticRAGResult, BM25KnowledgeBase, _chunk_markdown_file(), DocumentChunk, get_knowledge_base(), RetrievalHit, run_agentic_rag(), _tokenize()
+Cohesion: 0.06
+Nodes (15): AgenticRAGResult, BM25KnowledgeBase, _chunk_markdown_file(), DocumentChunk, get_knowledge_base(), RAGContext, RetrievalHit, retrieve_grounded_context() (+7 more)
 
 ### Community 9 - "aws_manage.ps1"
 Cohesion: 0.58
@@ -116,20 +112,23 @@ Nodes (5): Budget, Currency & Booking Optimization Guide, Dubai Budget & Transit
 Cohesion: 0.40
 Nodes (4): Packing, Connectivity & Traveler Safety Playbook, Safety & Etiquette Reminders, Seasonal Packing Guidance, Universal Essentials & Connectivity
 
+## Knowledge Gaps
+- **1 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `run_agentic_rag()` connect `rag_engine.py` to `main.py`?**
-  _High betweenness centrality (0.019) - this node is a cross-community bridge._
+- **Why does `retrieve_grounded_context()` connect `rag_engine.py` to `main.py`?**
+  _High betweenness centrality (0.020) - this node is a cross-community bridge._
 - **Should `README.md` be split into smaller, more focused modules?**
   _Cohesion score 0.08 - nodes in this community are weakly interconnected._
-- **Why does `_connect()` connect `auth_rbac.py` to `agent_runner.py`?**
-  _High betweenness centrality (0.016) - this node is a cross-community bridge._
 - **Should `main.py` be split into smaller, more focused modules?**
-  _Cohesion score 0.07013574660633484 - nodes in this community are weakly interconnected._
-- **Why does `test_rbac_end_to_end()` connect `auth_rbac.py` to `agentcore_entrypoint.py`?**
-  _High betweenness centrality (0.015) - this node is a cross-community bridge._
+  _Cohesion score 0.07346938775510205 - nodes in this community are weakly interconnected._
 - **Should `Universal AI Coding Agent Rules` be split into smaller, more focused modules?**
   _Cohesion score 0.125 - nodes in this community are weakly interconnected._
 - **Should `auth_rbac.py` be split into smaller, more focused modules?**
-  _Cohesion score 0.07548076923076923 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.06832298136645963 - nodes in this community are weakly interconnected._
+- **Should `agent_runner.py` be split into smaller, more focused modules?**
+  _Cohesion score 0.07149758454106281 - nodes in this community are weakly interconnected._
+- **Should `db` be split into smaller, more focused modules?**
+  _Cohesion score 0.058823529411764705 - nodes in this community are weakly interconnected._

@@ -6,15 +6,15 @@
     "semantic_hash": ""
   },
   "frontend.py": {
-    "mtime": 1797879919.0772214,
-    "seen": 1797879961.3360896,
-    "ast_hash": "2b57c5f095d7a51f9c19cf5815e17c26",
+    "mtime": 1797917601.1410692,
+    "seen": 1797917636.7296252,
+    "ast_hash": "9b08ec86b1e24c182090d8b5633f3b0b",
     "semantic_hash": ""
   },
   "main.py": {
-    "mtime": 1797884359.441266,
-    "seen": 1797884385.3419597,
-    "ast_hash": "12ec1b5878faba78d6b9874d62eba60c",
+    "mtime": 1797917578.0041168,
+    "seen": 1797917636.7296252,
+    "ast_hash": "e0709de1d6c6d74a673425d241b43c9b",
     "semantic_hash": ""
   },
   "mcp_client.py": {
@@ -84,15 +84,15 @@
     "semantic_hash": ""
   },
   "agent_runner.py": {
-    "mtime": 1797884359.4976914,
-    "seen": 1797884385.3419597,
-    "ast_hash": "94597ee80295a12addda277666c40673",
+    "mtime": 1797917600.977258,
+    "seen": 1797917636.7296252,
+    "ast_hash": "0186da2f5f0085e91587cffe8a521fa8",
     "semantic_hash": ""
   },
   "agentcore_entrypoint.py": {
-    "mtime": 1797884359.5481613,
-    "seen": 1797884385.3419597,
-    "ast_hash": "d76bd7d8cbf10c0213556cde1201f597",
+    "mtime": 1797917601.0446575,
+    "seen": 1797917636.7296252,
+    "ast_hash": "cdf3b0e4bb83c6eaf1486b8ad7679ef0",
     "semantic_hash": ""
   },
   "auth_rbac.py": {
@@ -114,9 +114,9 @@
     "semantic_hash": ""
   },
   "test_dual_mode.py": {
-    "mtime": 1797879945.6724663,
-    "seen": 1797879961.3360896,
-    "ast_hash": "88b1439f1ce06a24619b0fbaa576f243",
+    "mtime": 1797884453.084808,
+    "seen": 1797917636.7296252,
+    "ast_hash": "d26af8aaa8d3d576a0317c087c3fedf2",
     "semantic_hash": ""
   },
   "test_rbac.py": {
@@ -138,15 +138,15 @@
     "semantic_hash": ""
   },
   ".archify/architecture-agentic-rag-dual-mode-20261222-015000/candidate.json": {
-    "mtime": 1797884379.882753,
-    "seen": 1797884385.3419597,
-    "ast_hash": "6c4b6cf4f66af3145e46129a61ea2d12",
+    "mtime": 1797884397.648604,
+    "seen": 1797917636.7296252,
+    "ast_hash": "ccffe46bc110a89306f4d970415affcc",
     "semantic_hash": ""
   },
   "rag_engine.py": {
-    "mtime": 1797884359.3467004,
-    "seen": 1797884385.3419597,
-    "ast_hash": "5fd64a075d3fa90c55335e9ecdd79632",
+    "mtime": 1797917577.9515224,
+    "seen": 1797917636.7296252,
+    "ast_hash": "47b7b9c2b3ebf669149e9d436ba995c8",
     "semantic_hash": ""
   },
   "knowledge_base/budget_and_currency_tips.md": {
@@ -165,6 +165,84 @@
     "mtime": 1797884319.304926,
     "seen": 1797884385.3419597,
     "ast_hash": "214a3659bfbb12441297351c270c686d",
+    "semantic_hash": ""
+  },
+  ".archify/architecture-5agent-rag-layer-20261222-110400/candidate.json": {
+    "mtime": 1797917622.1516647,
+    "seen": 1797917636.7296252,
+    "ast_hash": "f201d3e152822de35ea2c59e0927cd15",
+    "semantic_hash": ""
+  },
+  ".archify/architecture-5agent-rag-layer-20261222-110400/travel-app-architecture.browser-check.json": {
+    "mtime": 1797917631.238959,
+    "seen": 1797917636.7296252,
+    "ast_hash": "6f36ac0818f886c4f5b9cda7ff633c48",
+    "semantic_hash": ""
+  },
+  ".archify/architecture-5agent-rag-layer-20261222-110400/travel-app-architecture.delivery.json": {
+    "mtime": 1797917625.494767,
+    "seen": 1797917636.7296252,
+    "ast_hash": "a09d40f03f573f02da2de4ec7427956b",
+    "semantic_hash": ""
+  },
+  ".archify/architecture-5agent-rag-layer-20261222-110400/travel-app-architecture.finalize-summary.json": {
+    "mtime": 1797917631.8188715,
+    "seen": 1797917636.7296252,
+    "ast_hash": "2b32b04aa298e46586dfe2f199e365b9",
+    "semantic_hash": ""
+  },
+  ".archify/architecture-5agent-rag-layer-20261222-110400/travel-app-architecture.finalize.json": {
+    "mtime": 1797917631.708393,
+    "seen": 1797917636.7296252,
+    "ast_hash": "da7b1ac85b076d700e1084e97dee7882",
+    "semantic_hash": ""
+  },
+  ".archify/architecture-agentic-rag-dual-mode-20261222-015000/travel-agentic-rag.browser-check.json": {
+    "mtime": 1797884402.6163466,
+    "seen": 1797917636.7296252,
+    "ast_hash": "5e08419309a2f116e7e2ec94c212aae9",
+    "semantic_hash": ""
+  },
+  ".archify/architecture-agentic-rag-dual-mode-20261222-015000/travel-agentic-rag.delivery.json": {
+    "mtime": 1797884399.363546,
+    "seen": 1797917636.7296252,
+    "ast_hash": "6c8e104e9dc6550f1bd123f22586f1df",
+    "semantic_hash": ""
+  },
+  ".archify/architecture-agentic-rag-dual-mode-20261222-015000/travel-agentic-rag.finalize-summary.json": {
+    "mtime": 1797884402.9500377,
+    "seen": 1797917636.7296252,
+    "ast_hash": "2fa64d3a79df0d880d40ec446c6e9688",
+    "semantic_hash": ""
+  },
+  ".archify/architecture-agentic-rag-dual-mode-20261222-015000/travel-agentic-rag.finalize.json": {
+    "mtime": 1797884402.8937235,
+    "seen": 1797917636.7296252,
+    "ast_hash": "cb5bbf89310eff4290042804433c989f",
+    "semantic_hash": ""
+  },
+  "test_agentic_rag.py": {
+    "mtime": 1797884453.062428,
+    "seen": 1797917636.7296252,
+    "ast_hash": "2da23d71b41255f7de5ee6e859e665a7",
+    "semantic_hash": ""
+  },
+  ".archify/architecture-5agent-rag-layer-20261222-110400/travel-app-architecture.html": {
+    "mtime": 1797917625.1702127,
+    "seen": 1797917636.7296252,
+    "ast_hash": "ebef5a4e8468fa3cdaad5cf97209eb36",
+    "semantic_hash": ""
+  },
+  ".archify/architecture-agentic-rag-dual-mode-20261222-015000/travel-agentic-rag.html": {
+    "mtime": 1797884399.1591399,
+    "seen": 1797917636.7296252,
+    "ast_hash": "248332496084b765b682ea2c9bc00ac7",
+    "semantic_hash": ""
+  },
+  "assets/architecture_diagram.html": {
+    "mtime": 1797917625.1702127,
+    "seen": 1797917636.7296252,
+    "ast_hash": "ebef5a4e8468fa3cdaad5cf97209eb36",
     "semantic_hash": ""
   }
 }

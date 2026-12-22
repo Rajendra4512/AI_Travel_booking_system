@@ -1,14 +1,14 @@
 
 """
-LangGraph Multi-Agent Travel Booking System with Agentic RAG & Long-Term Memory.
+LangGraph Multi-Agent Travel Booking System powered by Agentic RAG & Long-Term Memory.
 
-Pipeline execution order (6 agents):
-    START -> rag_agent -> flight_agent -> hotel_agent -> weather_agent -> sightseeing_agent -> itinerary_agent -> END
+Pipeline execution order (5 domain agents):
+    START -> flight_agent -> hotel_agent -> weather_agent -> sightseeing_agent -> itinerary_agent -> END
 
-This module defines the shared LangGraph state schema, MCP output formatters,
-six specialized travel agents (including Agentic RAG with BM25 + Tavily fallback),
-and the compiled `app` instance backed by PostgreSQL checkpointing (`PostgresSaver`)
-or `MemorySaver` in stateless serverless runtimes (Bedrock AgentCore).
+Agentic RAG (`rag_engine.py` + `knowledge_base/*.md`) operates as a shared retrieval
+layer (BM25 + self-grading relevance gate + autonomous Tavily web fallback) invoked
+internally by `itinerary_agent` to ground visa, transit pass, budget, packing, and
+safety guidance with source citations — without adding a separate RAG agent node.
 """
 
 # ── Standard Library & Third-Party Imports ────────────────────────────────────
@@ -42,7 +42,7 @@ from mcp_client import (
     get_airlines,
     aviation_mcp_call,extract_destination,forecast_mcp_search,weather_mcp_search
 )
-from rag_engine import run_agentic_rag
+from rag_engine import retrieve_grounded_context
 
 
 #from tools.flight_tool import search_flights
@@ -63,44 +63,15 @@ llm = ChatGroq(
 
 # ── Shared LangGraph State Schema ─────────────────────────────────────────────
 class TravelState(TypedDict):
-    """State dictionary passed sequentially between all 6 agents in the graph."""
+    """State dictionary passed sequentially between all 5 domain agents in the graph."""
     messages: Annotated[list[AnyMessage], operator.add]
     user_query: str
-    rag_results: str
     flight_results: str
     hotel_results: str
     itinerary: str
     llm_calls: int
     weather_results: str
     sightseeing_results: str
-
-
-# ── 1. Agentic RAG Agent (BM25 KB + Self-Grading + Autonomous Web Fallback) ───
-def rag_agent(state: TravelState):
-    """Retrieve & grade travel playbooks (visa, transit, budget, safety) with optional Tavily fallback."""
-    query = state["user_query"]
-    destination = extract_destination(query)
-
-    def _web_fallback(search_query: str) -> str:
-        raw = asyncio.run(tavily_mcp_search(search_query))
-        return _format_hotel_results(raw)
-
-    try:
-        rag_out = run_agentic_rag(
-            user_query=query,
-            destination=destination,
-            llm=llm,
-            web_search_fn=_web_fallback,
-        )
-        rag_markdown = rag_out.markdown
-    except Exception as e:
-        rag_markdown = f"Agentic RAG advisory unavailable: {str(e)}"
-
-    return {
-        "rag_results": rag_markdown,
-        "messages": [AIMessage(content="Agentic RAG advisories generated")],
-        "llm_calls": state.get("llm_calls", 0) + 1,
-    }
 
 # Flight Agent
 # def flight_agent(state: TravelState):
@@ -400,46 +371,80 @@ def sightseeing_agent(state: TravelState):
     }
 
 
-# ── 6. Itinerary Agent ────────────────────────────────────────────────────────
+# ── 5. Itinerary Agent (Grounded via Embedded Agentic RAG Layer) ──────────────
 def itinerary_agent(state: TravelState):
-    """Combine bounded upstream agent outputs into a day-by-day itinerary within Groq TPM limits."""
+    """
+    Combine flight, hotel, weather, and sightseeing outputs with embedded Agentic RAG
+    retrieval (BM25 knowledge base + self-grading web fallback) to synthesize a grounded
+    day-by-day travel itinerary within Groq's 8,000 TPM ceiling.
+    """
+    query = state["user_query"]
+    destination = extract_destination(query)
+
+    def _web_fallback(search_query: str) -> str:
+        raw = asyncio.run(tavily_mcp_search(search_query))
+        return _format_hotel_results(raw)
+
+    # Embedded Agentic RAG retrieval layer (not a separate agent node)
+    try:
+        rag_ctx = retrieve_grounded_context(
+            user_query=query,
+            destination=destination,
+            web_search_fn=_web_fallback,
+        )
+        rag_block = (
+            f"Mode: {rag_ctx.mode} (top_score={rag_ctx.top_score})\n"
+            f"{rag_ctx.kb_context[:1400]}\n"
+            f"{rag_ctx.web_context[:800] if rag_ctx.used_web_fallback else ''}"
+        ).strip()
+        rag_footer = (
+            f"\n\n---\n*📚 Grounded via Agentic RAG (`{rag_ctx.mode}` · "
+            f"KB Chunks: `{rag_ctx.chunks_used}` · Top Score: `{rag_ctx.top_score}`)*\n"
+            + ("**Sources:** " + ", ".join(f"`{c}`" for c in rag_ctx.citations) if rag_ctx.citations else "")
+        )
+    except Exception:
+        rag_block = "Knowledge base advisory unavailable."
+        rag_footer = ""
+
     # Bound each upstream section so the combined prompt stays well under Groq's 8,000 TPM ceiling
     prompt = f"""
-    Create a concise, practical day-by-day travel itinerary.
-    User Query:
-    {state['user_query']}
+    Create a concise, practical day-by-day travel itinerary that incorporates
+    verified visa/entry rules, transit passes, budget optimization, and safety tips.
 
-    Agentic RAG Advisories (Visa, Transit Passes, Budget & Safety):
-    {str(state.get('rag_results', ''))[:1600]}
+    User Query:
+    {query}
+
+    Grounded Travel Knowledge (Agentic RAG — cite sources where used):
+    {rag_block[:1800]}
 
     Flight Results:
-    {str(state.get('flight_results', ''))[:1400]}
+    {str(state['flight_results'])[:1300]}
 
     Hotel Results:
-    {str(state.get('hotel_results', ''))[:1400]}
+    {str(state['hotel_results'])[:1300]}
 
     Weather Information:
-    {str(state.get('weather_results', ''))[:700]}
+    {str(state['weather_results'])[:700]}
 
     Sightseeing Places & Ticket Details:
-    {str(state.get('sightseeing_results', ''))[:2000]}
+    {str(state.get('sightseeing_results', ''))[:1900]}
     """
 
     try:
         response = llm.invoke([
             SystemMessage(
-                content="You are an expert travel planner. Return a clear, structured day-by-day itinerary."
+                content="You are an expert travel planner. Return a clear, structured day-by-day itinerary incorporating visa, transit, budget, and safety tips grounded in the provided knowledge."
             ),
             HumanMessage(content=prompt)
         ])
-        itinerary_text = response.content
-        out_msg = response
+        itinerary_text = response.content + rag_footer
+        out_msg = AIMessage(content=itinerary_text)
     except Exception as e:
         itinerary_text = (
             f"Itinerary synthesis temporarily limited by LLM provider: {str(e)}\n\n"
-            "All upstream agent outputs (RAG advisories, flights, hotels, weather, and sightseeing) "
+            "All upstream agent outputs (flights, hotels, weather, and sightseeing) "
             "are available above."
-        )
+        ) + rag_footer
         out_msg = AIMessage(content=itinerary_text)
 
     return {
@@ -457,7 +462,6 @@ def itinerary_agent(state: TravelState):
 # ── LangGraph Workflow Definition & PostgreSQL Checkpointer ───────────────────
 graph = StateGraph(TravelState)
 
-graph.add_node("rag_agent", rag_agent)
 graph.add_node("flight_agent", flight_agent)
 graph.add_node("hotel_agent", hotel_agent)
 graph.add_node("weather_agent", weather_agent)
@@ -465,8 +469,7 @@ graph.add_node("sightseeing_agent", sightseeing_agent)
 graph.add_node("itinerary_agent", itinerary_agent)
 
 
-graph.add_edge(START, "rag_agent")
-graph.add_edge("rag_agent", "flight_agent")
+graph.add_edge(START, "flight_agent")
 graph.add_edge("flight_agent", "hotel_agent")
 graph.add_edge("hotel_agent", "weather_agent")
 graph.add_edge("weather_agent", "sightseeing_agent")
@@ -517,7 +520,6 @@ if __name__ == "__main__":
                 HumanMessage(content=user_input)
             ],
             "user_query": user_input,
-            "rag_results": "",
             "flight_results": "",
             "hotel_results": "",
             "weather_results": "",

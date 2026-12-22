@@ -63,8 +63,21 @@ class RetrievalHit:
 
 
 @dataclass(frozen=True)
+class RAGContext:
+    """Grounded retrieval bundle returned by `retrieve_grounded_context()` for domain agents."""
+
+    mode: str  # "KB-Grounded" | "Hybrid KB + Web Fallback" | "Web-Only Fallback"
+    top_score: float
+    chunks_used: int
+    citations: list[str]
+    kb_context: str
+    web_context: str
+    used_web_fallback: bool
+
+
+@dataclass(frozen=True)
 class AgenticRAGResult:
-    """Structured output returned by `run_agentic_rag()` for UI display & telemetry."""
+    """Structured synthesized output returned by `run_agentic_rag()`."""
 
     mode: str  # "KB-Grounded" | "Hybrid KB + Web Fallback" | "Web-Only Fallback"
     top_score: float
@@ -233,22 +246,21 @@ Rules:
 """
 
 
-# ── Agentic RAG Orchestrator (Retrieve -> Grade -> Fallback -> Synthesize) ────
-def run_agentic_rag(
+# ── Shared Agentic RAG Retrieval & Relevance-Grading Layer ────────────────────
+def retrieve_grounded_context(
     user_query: str,
     destination: str,
-    llm: Any,
     web_search_fn: Callable[[str], str] | None = None,
     kb: BM25KnowledgeBase | None = None,
     min_relevance_score: float = 1.6,
     top_k: int = 4,
-) -> AgenticRAGResult:
+) -> RAGContext:
     """
-    Execute the 4-stage Agentic RAG loop:
+    Shared Agentic RAG retrieval layer used directly by domain travel agents:
       1. Retrieve top-k chunks from the curated BM25 travel knowledge base.
-      2. Grade relevance (`top_score >= min_relevance_score` & destination mention).
-      3. Autonomously trigger a rewritten live web search fallback when KB coverage is low.
-      4. Synthesize grounded, cited travel advisories via `llm`.
+      2. Self-grade relevance (`top_score >= min_relevance_score` & destination match).
+      3. Autonomously rewrite and run live web fallback (Tavily MCP) when KB coverage is low.
+      4. Return grounded context + source citations without requiring a separate LLM agent node.
     """
     retriever = kb or get_knowledge_base()
     expanded_query = f"{destination} {user_query} visa transit budget packing safety"
@@ -272,7 +284,7 @@ def run_agentic_rag(
             f"{destination} tourist visa requirements entry rules local transit pass safety packing tips"
         )
         try:
-            web_context = (web_search_fn(rewritten_query) or "").strip()[:3000]
+            web_context = (web_search_fn(rewritten_query) or "").strip()[:2200]
             if not web_context:
                 web_context = "Web fallback returned no results."
         except Exception as exc:
@@ -298,12 +310,43 @@ def run_agentic_rag(
         else "No matching entries in local knowledge base."
     )
 
+    return RAGContext(
+        mode=mode,
+        top_score=top_score,
+        chunks_used=len(hits),
+        citations=citations,
+        kb_context=kb_context,
+        web_context=web_context,
+        used_web_fallback=used_web_fallback,
+    )
+
+
+# ── Optional Standalone Synthesis Helper ──────────────────────────────────────
+def run_agentic_rag(
+    user_query: str,
+    destination: str,
+    llm: Any,
+    web_search_fn: Callable[[str], str] | None = None,
+    kb: BM25KnowledgeBase | None = None,
+    min_relevance_score: float = 1.6,
+    top_k: int = 4,
+) -> AgenticRAGResult:
+    """Retrieve grounded context via `retrieve_grounded_context()` and synthesize cited Markdown."""
+    ctx = retrieve_grounded_context(
+        user_query=user_query,
+        destination=destination,
+        web_search_fn=web_search_fn,
+        kb=kb,
+        min_relevance_score=min_relevance_score,
+        top_k=top_k,
+    )
+
     prompt = AGENTIC_RAG_PROMPT.format(
         query=user_query,
         destination=destination,
-        mode=mode,
-        kb_context=kb_context,
-        web_context=web_context,
+        mode=ctx.mode,
+        kb_context=ctx.kb_context,
+        web_context=ctx.web_context,
     )
 
     response = llm.invoke(
@@ -316,21 +359,21 @@ def run_agentic_rag(
     )
 
     header = (
-        f"**Retrieval Mode:** `{mode}` · "
-        f"**KB Chunks:** `{len(hits)}` · "
-        f"**Top BM25 Score:** `{top_score}`\n\n"
+        f"**Retrieval Mode:** `{ctx.mode}` · "
+        f"**KB Chunks:** `{ctx.chunks_used}` · "
+        f"**Top BM25 Score:** `{ctx.top_score}`\n\n"
     )
     body = getattr(response, "content", str(response)).strip()
     footer = (
-        "\n\n**Sources:** " + ", ".join(f"`{c}`" for c in citations)
-        if citations
+        "\n\n**Sources:** " + ", ".join(f"`{c}`" for c in ctx.citations)
+        if ctx.citations
         else ""
     )
 
     return AgenticRAGResult(
-        mode=mode,
-        top_score=top_score,
-        citations=citations,
+        mode=ctx.mode,
+        top_score=ctx.top_score,
+        citations=ctx.citations,
         markdown=f"{header}{body}{footer}",
-        used_web_fallback=used_web_fallback,
+        used_web_fallback=ctx.used_web_fallback,
     )

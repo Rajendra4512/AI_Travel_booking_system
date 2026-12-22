@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "07daf6a8-efad-423f-b1ec-e45282fc4786",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "C:\\Users\\raj45\\OneDrive\\Documents\\Demo_traval_app\\AI-Travel-Planning-App-using-LangGraph-and-MCP\\.archify\\architecture-5agent-rag-layer-20261222-110400\\candidate.json",
+  "output": "C:\\Users\\raj45\\OneDrive\\Documents\\Demo_traval_app\\AI-Travel-Planning-App-using-LangGraph-and-MCP\\.archify\\architecture-5agent-rag-layer-20261222-110400\\travel-app-architecture.html",
+  "specification": {
+    "sha256": "5c80296e309b9ffb63ef64be259eee246058ea8474461ead5358b04c71ce0862",
+    "bytes": 4811
+  },
+  "artifact": {
+    "sha256": "19eb7fb8aba6682edcb29660346469ef6ce0807914a41792963b2512c9cb56cc",
+    "bytes": 956520
+  }
+}

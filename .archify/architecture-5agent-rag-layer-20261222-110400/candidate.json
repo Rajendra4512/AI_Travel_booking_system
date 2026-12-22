@@ -1,0 +1,204 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Travel App Architecture — 5-Agent Pipeline + Agentic RAG Layer",
+    "output": ".archify/architecture-5agent-rag-layer-20261222-110400/travel-app-architecture.html",
+    "quality_profile": "showcase",
+    "locale": "en"
+  },
+  "components": [
+    {
+      "id": "user",
+      "type": "external",
+      "label": "Traveler / Admin",
+      "sublabel": "Browser (:6041)",
+      "pos": [40, 220],
+      "size": [135, 62]
+    },
+    {
+      "id": "streamlit",
+      "type": "frontend",
+      "label": "Streamlit UI + RBAC",
+      "sublabel": "frontend.py + auth_rbac",
+      "tag": "Sessions",
+      "pos": [255, 220],
+      "size": [160, 62]
+    },
+    {
+      "id": "postgres",
+      "type": "database",
+      "label": "PostgreSQL 15",
+      "sublabel": "RBAC + Checkpoints",
+      "pos": [255, 50],
+      "size": [160, 62]
+    },
+    {
+      "id": "runner",
+      "type": "backend",
+      "label": "Dual-Mode Runner",
+      "sublabel": "agent_runner.py",
+      "tag": "local | agentcore",
+      "pos": [505, 220],
+      "size": [155, 62]
+    },
+    {
+      "id": "agentcore",
+      "type": "cloud",
+      "label": "AWS Bedrock AgentCore",
+      "sublabel": "ARM64 Runtime :8080",
+      "tag": "Scale-to-Zero",
+      "pos": [505, 50],
+      "size": [175, 62]
+    },
+    {
+      "id": "langgraph",
+      "type": "backend",
+      "label": "5-Agent LangGraph",
+      "sublabel": "Flight -> Itinerary",
+      "tag": "StateGraph",
+      "pos": [765, 214],
+      "size": [165, 74]
+    },
+    {
+      "id": "rag_kb",
+      "type": "database",
+      "label": "Agentic RAG Layer",
+      "sublabel": "BM25 KB + Web Grader",
+      "pos": [765, 50],
+      "size": [165, 62]
+    },
+    {
+      "id": "groq",
+      "type": "external",
+      "label": "Groq LLM",
+      "sublabel": "openai/gpt-oss-120b",
+      "pos": [765, 385],
+      "size": [165, 62]
+    },
+    {
+      "id": "tavily",
+      "type": "cloud",
+      "label": "Tavily MCP",
+      "sublabel": "Hotels / Sightseeing",
+      "pos": [1035, 50],
+      "size": [165, 62]
+    },
+    {
+      "id": "aviation",
+      "type": "backend",
+      "label": "AviationStack MCP",
+      "sublabel": "Airports & Airlines",
+      "pos": [1035, 220],
+      "size": [165, 62]
+    },
+    {
+      "id": "weather",
+      "type": "backend",
+      "label": "Weather MCP",
+      "sublabel": "FastMCP OpenWeather",
+      "pos": [1035, 385],
+      "size": [165, 62]
+    }
+  ],
+  "connections": [
+    {
+      "id": "user-to-ui",
+      "from": "user",
+      "to": "streamlit",
+      "label": "HTTPS",
+      "variant": "emphasis"
+    },
+    {
+      "id": "ui-to-pg",
+      "from": "streamlit",
+      "to": "postgres",
+      "label": "RBAC / Plans",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "ui-to-runner",
+      "from": "streamlit",
+      "to": "runner",
+      "label": "stream",
+      "variant": "emphasis"
+    },
+    {
+      "id": "runner-to-agentcore",
+      "from": "runner",
+      "to": "agentcore",
+      "label": "AWS mode",
+      "variant": "dashed",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "runner-to-graph",
+      "from": "runner",
+      "to": "langgraph",
+      "label": "Local mode",
+      "variant": "emphasis"
+    },
+    {
+      "id": "graph-to-rag",
+      "from": "langgraph",
+      "to": "rag_kb",
+      "label": "RAG retrieve",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "graph-to-groq",
+      "from": "langgraph",
+      "to": "groq",
+      "label": "LLM invoke",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "graph-to-tavily",
+      "from": "langgraph",
+      "to": "tavily",
+      "label": "HTTP MCP"
+    },
+    {
+      "id": "graph-to-aviation",
+      "from": "langgraph",
+      "to": "aviation",
+      "label": "stdio MCP"
+    },
+    {
+      "id": "graph-to-weather",
+      "from": "langgraph",
+      "to": "weather",
+      "label": "stdio MCP"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "5 Domain Agents + Agentic RAG",
+      "items": [
+        "1. Flight -> 2. Hotel -> 3. Weather -> 4. Sightseeing -> 5. Itinerary",
+        "Embedded Agentic RAG layer (BM25 + self-grading web fallback) grounds Itinerary"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Dual-Mode Runtime",
+      "items": [
+        "EXECUTION_MODE=local runs in-process on localhost:6041",
+        "EXECUTION_MODE=agentcore invokes AWS Bedrock AgentCore Runtime (scale-to-zero)"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Security & Isolation",
+      "items": [
+        "PostgreSQL RBAC (admin / planner / viewer) + persistent SHA-256 sessions",
+        "Isolated from aws_bank; EC2 frontend auto-stops after 4 hours"
+      ]
+    }
+  ]
+}

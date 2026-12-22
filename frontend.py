@@ -495,12 +495,11 @@ with st.sidebar:
 
     st.markdown("<div class='sidebar-title'>Agent Pipeline</div>", unsafe_allow_html=True)
     for step in [
-        "① Agentic RAG Agent",
-        "② Flight Agent",
-        "③ Hotel Agent",
-        "④ Weather Agent",
-        "⑤ Sightseeing Agent",
-        "⑥ Itinerary Agent",
+        "① Flight Agent",
+        "② Hotel Agent",
+        "③ Weather Agent",
+        "④ Sightseeing Agent",
+        "⑤ Itinerary Agent",
     ]:
         st.markdown(f"<div class='sidebar-chip'>{step}</div>", unsafe_allow_html=True)
 
@@ -513,7 +512,7 @@ st.markdown("""
     <div class="hero-content">
         <div class="hero-badge">✦ Multi-Agent AI · Agentic RAG · Bedrock AgentCore</div>
         <div class="hero-title">✈️ AI Travel Booking System</div>
-        <div class="hero-sub">Six specialized agents work together — grounded Agentic RAG advisories, flights, hotels, weather, sightseeing places, and your complete trip plan.</div>
+        <div class="hero-sub">Five specialized agents powered by Agentic RAG — searching flights, hotels, weather, sightseeing places, and delivering a grounded trip plan.</div>
     </div>
 </div>
 """, unsafe_allow_html=True)
@@ -597,7 +596,6 @@ with tabs[0]:
 
         # ── Agent pipeline ────────────────────────────────────────────────────
         AGENT_META = {
-            "rag_agent":         ("📚", "Agentic RAG Agent"),
             "flight_agent":      ("✈️", "Flight Agent"),
             "hotel_agent":       ("🏨", "Hotel Agent"),
             "weather_agent":     ("🌦️", "Weather Agent"),
@@ -612,7 +610,6 @@ with tabs[0]:
                 st.warning("Please describe your trip first.")
             else:
                 collected = {
-                    "rag_results": "",
                     "flight_results": "",
                     "hotel_results": "",
                     "weather_results": "",
@@ -632,12 +629,7 @@ with tabs[0]:
                         icon, label = AGENT_META.get(node_name, ("🔧", node_name))
 
                         with st.status(f"{icon}  {label}", state="complete", expanded=True):
-                            if node_name == "rag_agent":
-                                text = state_update.get("rag_results", "")
-                                collected["rag_results"] = text
-                                st.markdown(text or "_No RAG advisories returned._")
-
-                            elif node_name == "flight_agent":
+                            if node_name == "flight_agent":
                                 text = state_update.get("flight_results", "")
                                 collected["flight_results"] = text
                                 st.markdown(text or "_No flight data returned._")
@@ -675,7 +667,7 @@ with tabs[0]:
                 # Metrics
                 st.markdown(f"""
                 <div class="metric-row">
-                    <div class="metric-box"><div class="metric-val">6</div><div class="metric-lbl">Agents Run</div></div>
+                    <div class="metric-box"><div class="metric-val">5</div><div class="metric-lbl">Agents Run</div></div>
                     <div class="metric-box"><div class="metric-val">{collected['llm_calls']}</div><div class="metric-lbl">LLM Calls</div></div>
                     <div class="metric-box"><div class="metric-val">✅</div><div class="metric-lbl">Status</div></div>
                 </div>
@@ -699,11 +691,6 @@ with tabs[0]:
 **Generated:** {datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
 **User:** {current_user['username']} ({current_role})
 **Thread ID:** {thread_id}
-
----
-
-## 📚 Agentic RAG — Visa, Transit & Travel Advisories
-{collected['rag_results'] or 'N/A'}
 
 ---
 
